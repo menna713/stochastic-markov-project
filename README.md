@@ -1,65 +1,95 @@
-# Network Traffic State Modeling Using Discrete-Time Markov Chains (DTMC)
+$readme = @'
+# Earthquake Magnitude State Modeling Using Discrete-Time Markov Chains (DTMC)
 
-## 📌 Project Overview
-This repository contains the implementation and analysis for **Project 1** of the **Stochastic Processes** course (Fall 2026) at the **Faculty of Computing and Data Science (FCDS), Alexandria University**. 
+## Project Overview
 
-The objective of this project is to model sequential network traffic behavior as a **Discrete-Time Markov Chain (DTMC)** using real-world telemetry from the [Network Intelligence Traffic Dataset](https://www.kaggle.com/datasets/colabsss/network-intelligence-traffic-dataset). By discretizing network traffic into distinct operational states, we estimate transition dynamics, evaluate short-term and long-run steady-state distributions, and compute expected hitting times to critical network states via absorption analysis.
+This repository contains the implementation and analysis for **Project 1** of the **Stochastic Processes** course (Fall 2026) at the **Faculty of Computing and Data Science (FCDS), Alexandria University**.
 
----
+The objective is to explore transitions between the reported magnitude categories of consecutive recorded earthquakes using a **Discrete-Time Markov Chain (DTMC)**.
 
-## 🎯 Course Requirements & Methodology
+The data were downloaded from the [USGS Earthquake Catalog](https://earthquake.usgs.gov/earthquakes/search/) for a selected search region around Japan. The actual recorded period extends from **20 November 2012 to 26 November 2026**; exact geographic search bounds are not documented here.
 
-### R1 — Problem Formulation & State Space
-- **System:** Sequential network traffic flow sampled across discrete time steps.
-- **State Space ($S$):** Traffic records are mapped into finite, mutually exclusive states (e.g., `Normal`, `Moderate/Elevated`, `High-Load/Congested`, `Anomalous/Attack`).
-- **Markov Property Justification:** Given the current network traffic state $X_t$, the immediate next state $X_{t+1}$ depends primarily on the present congestion/load condition rather than the full historical trajectory:
-  $$P(X_{t+1} = j \mid X_t = i, X_{t-1}, \dots, X_0) = P(X_{t+1} = j \mid X_t = i) = p_{ij}$$
+The original CSV contains **13,790 seismic events and 22 columns**. Excluding five non-earthquake events leaves **13,785 earthquakes**.
 
-### R2 — Empirical Transition Matrix ($P$)
-- Construct the one-step transition probability matrix $P = [p_{ij}]$ from sequential state transitions in the dataset.
-- Validate row-stochasticity ($\sum_{j \in S} p_{ij} = 1$ for all $i \in S$) and visualize the state-transition diagram.
+**Current progress:** The notebook covers data inspection, preprocessing, state definition, consecutive-state pairing, and transition counting. Transition-matrix estimation and the remaining analyses below are planned, not yet implemented in the uploaded notebook.
 
-### R3 — $n$-Step Transition Behavior
-- Given an initial state distribution $\pi^{(0)}$, compute the state distribution after $n$ steps:
-  $$\pi^{(n)} = \pi^{(0)} P^n$$
-- Evaluate $P^n$ and $\pi^{(n)}$ for $n = 2$, $n = 3$, and a large $n$ (e.g., $n = 50$).
-
-### R4 — Steady-State Analysis
-- Solve the stationary distribution $\pi$ analytically via:
-  $$\pi = \pi P, \quad \text{subject to } \sum_{i \in S} \pi_i = 1$$
-- Interpret the long-run proportion of time the network spends in each traffic state and verify convergence against $P^n$ for large $n$.
-
-### R5 — Absorption & First-Passage Time Analysis
-- Convert a target state of interest (e.g., `Congested` or `Anomalous`) into an **absorbing state** ($p_{kk} = 1$).
-- Rewrite $P$ in canonical form:
-  $$P_{\text{canonical}} = \begin{pmatrix} Q & R \\ \mathbf{0} & I \end{pmatrix}$$
-- Compute:
-  - **Fundamental Matrix:** $N = (I - Q)^{-1}$
-  - **Absorption Probabilities:** $B = N R$
-  - **Expected Steps Until Absorption:** $\mathbf{t} = N \mathbf{1}$ (expected time to reach the target state starting from each transient state).
+The model is exploratory and educational; it is not a validated earthquake forecasting system.
 
 ---
 
-## 📂 Repository Structure
+## Course Requirements & Methodology
 
-```text
-stochastic-markov-network-traffic/
-├── data/
-│   ├── raw/                  # Raw Kaggle CSV files (excluded from Git via .gitignore)
-│   └── processed/            # Cleaned and state-encoded time-series data
-├── src/
-│   ├── __init__.py
-│   ├── preprocessing.py      # Data cleaning, sorting, and state discretization
-│   ├── markov_model.py       # Transition matrix, n-step, steady-state & absorption math
-│   └── visualization.py      # State-transition diagrams and convergence plots
-├── notebooks/
-│   └── eda_exploration.ipynb # Exploratory Data Analysis & threshold selection
-├── outputs/
-│   ├── figures/              # Saved plots and transition diagrams for the report
-│   └── tables/               # Exported matrices (P, P^n, N, B, t)
-├── report/
-│   └── Project1_Report.pdf   # Final written report with team details and interpretations
-├── main.py                   # End-to-end execution script
-├── requirements.txt          # Python dependencies
-├── .gitignore
-└── README.md
+### R1 - Problem Formulation & State Space
+
+- **System:** The chronological sequence of earthquakes recorded within the selected search region.
+- **State variable:** X_t is the reported magnitude category of the t-th recorded earthquake.
+- **State space:** Three project-defined categories:
+
+| State | Reported magnitude M |
+|---|---|
+| Lower | M < 4.5 |
+| Medium | 4.5 <= M < 5.5 |
+| Higher | M >= 5.5 |
+
+- **Step definition:** One step means the next recorded earthquake, not a day or another fixed time interval.
+- **Markov assumption:** The current category is used as a compact summary for estimating the next category, providing a simple first-order baseline without modeling the full event history.
+- **Limitations:** Preprocessing does not establish the Markov property. Earlier events, location, and elapsed time may contain additional information; using one transition matrix also assumes constant transition probabilities.
+- **Magnitude handling:** Reported magnitudes are retained alongside `magType`; different magnitude scales have not been standardized.
+
+### R2 - Empirical Transition Matrix (P)
+
+**Prepared:** The notebook constructs **13,784 consecutive-state pairs** and their transition-count table.
+
+**Remaining:**
+- Estimate each transition probability by dividing its count by the total outgoing count for the current state.
+- Preserve the state order: `Lower`, `Medium`, `Higher`.
+- Verify that probabilities are nonnegative and every row sums to one.
+- Draw the state-transition diagram, including self-transitions.
+
+### R3 - n-Step Transition Behavior
+
+**Planned:**
+- Specify an initial state distribution.
+- Compute P^n and the resulting state distribution for n = 2, n = 3, and a large n.
+- Interpret results in event steps rather than calendar time.
+
+### R4 - Steady-State Analysis
+
+**Planned:**
+- Solve pi = pi P with the distribution summing to one.
+- Check the conditions required for convergence.
+- Interpret long-run proportions of recorded earthquake categories, rather than proportions of elapsed time.
+- Compare the stationary distribution with P^n for a large n.
+
+### R5 - Absorption & First-Passage Analysis
+
+**Planned:**
+- Create a separate copy of P with `Higher` made absorbing to study the first occurrence of an earthquake in that category.
+- Preserve the original P for the preceding analyses.
+- Arrange the modified matrix in canonical form and compute:
+  - **Fundamental matrix:** N = (I - Q)^(-1)
+  - **Absorption probabilities:** B = N R
+  - **Expected steps until absorption:** t = N 1
+- Verify that the target is reachable with probability one from the transient states before applying these calculations.
+- Interpret expected steps as subsequent recorded earthquakes, not days.
+
+---
+
+## Repository Structure
+
+| File | Description |
+|---|---|
+| `Japan_Region_Earthquakes_2012_2026.csv` | Original downloaded seismic-event data, including the five events excluded during preprocessing |
+| `P1_Markov Chain Analysis of Earthquake.ipynb` | Data inspection, preprocessing, state definition, and transition counting |
+| `README.md` | Project description, methodology, and implementation status |
+| `.gitignore` | Git exclusion rules |
+
+The notebook and CSV are stored together in the repository root. Run the notebook from this directory with the dataset filename used in its loading cell.
+'@
+
+$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+[System.IO.File]::WriteAllText(
+    (Join-Path $repoDir "README.md"),
+    $readme,
+    $utf8NoBom
+)
