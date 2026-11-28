@@ -84,12 +84,4 @@ The model is exploratory and educational; it is not a validated earthquake forec
 | `README.md` | Project description, methodology, and implementation status |
 | `.gitignore` | Git exclusion rules |
 
-The notebook and CSV are stored together in the repository root. Run the notebook from this directory with the dataset filename used in its loading cell.
-'@
 
-$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-[System.IO.File]::WriteAllText(
-    (Join-Path $repoDir "README.md"),
-    $readme,
-    $utf8NoBom
-)
