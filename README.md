@@ -1,4 +1,4 @@
-$readme = @'
+
 # Earthquake Magnitude State Modeling Using Discrete-Time Markov Chains (DTMC)
 
 ## Project Overview
