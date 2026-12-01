@@ -80,7 +80,7 @@ The model is exploratory and educational; it is not a validated earthquake forec
 | File | Description |
 |---|---|
 | `Japan_Region_Earthquakes_2012_2026.csv` | Original downloaded seismic-event data, including the five events excluded during preprocessing |
-| `P1_Markov Chain Analysis of Earthquake.ipynb` | Data inspection, preprocessing, state definition, and transition counting |
+| `Markov Chain Analysis of Earthquake.ipynb` | Full Notebook |
 | `README.md` | Project description, methodology, and implementation status |
 | `.gitignore` | Git exclusion rules |
 
